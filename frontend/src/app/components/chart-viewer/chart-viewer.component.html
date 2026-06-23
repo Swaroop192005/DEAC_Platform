@@ -1,0 +1,27 @@
+<div class="chart-viewer-container">
+
+  @if (!chartData || !chartData.data || !chartData.data.length) {
+    <div class="chart-empty">No chart data available</div>
+  } @else {
+
+    <!-- Type switcher -->
+    <div class="chart-switcher">
+      @for (opt of TYPE_OPTIONS; track opt.key) {
+        <button
+          class="switcher-btn"
+          [class.active]="activeType === opt.key"
+          (click)="switchType(opt.key)"
+          [attr.aria-label]="opt.label">
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
+    <!-- Chart canvas -->
+    <div class="chart-canvas-wrapper" [style.height.px]="height">
+      <canvas #chartCanvas></canvas>
+    </div>
+
+  }
+
+</div>

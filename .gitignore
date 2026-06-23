@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Environment / secrets
+.env
+backend/.env
+*.env
+
+# Large model files
+models/
+*.gguf
+*.ggml
+*.bin
+
+# Database & cache
+data/
+*.db
+qdrant_storage/
+
+# Exports & logs
+exports/
+logs/
+*.log
+styled_table.pdf
+test_table.pdf
+
+# Node / Angular
+node_modules/
+.angular/
+dist/
+frontend_old/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+*.suo
+*.user

@@ -1,0 +1,5 @@
+/* Styles are inherited from global styles.css */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-icon {
+  display: inline-block;
+}

@@ -1,0 +1,224 @@
+<div [class]="'message-row ' + message.role">
+  <div [class]="'message-avatar ' + (message.role === 'user' ? 'user' : 'bot')">
+    @if (message.role === 'user') {
+      U
+    } @else {
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <path d="M12 8V4H8"/>
+        <rect width="16" height="12" x="4" y="8" rx="2"/>
+        <path d="M2 14h2"/>
+        <path d="M20 14h2"/>
+        <path d="M15 13v2"/>
+        <path d="M9 13v2"/>
+      </svg>
+    }
+  </div>
+  <div class="message-bubble">
+    <div [class.error-msg]="message.isError" class="message-text">
+      @for (line of messageLines; track $index) {
+        <div>
+          @for (segment of parseLine(line); track $index) {
+            @if (segment.type === 'bold') {
+              <strong>{{ segment.text }}</strong>
+            } @else if (segment.type === 'code') {
+              <code>{{ segment.text }}</code>
+            } @else if (segment.type === 'link') {
+              <a
+                [attr.href]="segment.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="color: var(--accent-primary); text-decoration: underline; font-weight: 600;"
+              >
+                {{ segment.text }}
+              </a>
+            } @else {
+              <span>{{ segment.text }}</span>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Result Card -->
+    @if (hasResult) {
+      <div class="result-card">
+        <div class="result-card-header">
+          <div class="result-tabs">
+            <button
+              [class.active]="activeTab === 'table'"
+              class="result-tab"
+              (click)="setTab('table')"
+              id="tab-table"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3h18v18H3z"/>
+                <path d="M21 9H3"/>
+                <path d="M21 15H3"/>
+                <path d="M12 3v18"/>
+              </svg>
+              Table
+            </button>
+            @if (hasChart) {
+              <button
+                [class.active]="activeTab === 'chart'"
+                class="result-tab"
+                (click)="setTab('chart')"
+                id="tab-chart"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"/>
+                  <line x1="12" y1="20" x2="12" y2="4"/>
+                  <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+                Chart
+              </button>
+            }
+            @if (hasSql) {
+              <button
+                [class.active]="activeTab === 'sql'"
+                class="result-tab"
+                (click)="setTab('sql')"
+                id="tab-sql"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"/>
+                  <polyline points="8 6 2 12 8 18"/>
+                </svg>
+                SQL
+              </button>
+            }
+          </div>
+          <div class="result-meta" style="position: relative;">
+            <span class="result-meta-pill">
+              {{ message.result?.total_rows || 0 }} rows
+            </span>
+            @if (message.result?.execution_time_ms; as time) {
+              <span class="result-meta-pill">
+                {{ time.toFixed(0) }}ms
+              </span>
+            }
+            <div style="position: relative;">
+              <button
+                class="btn-icon"
+                style="width: 26px; height: 26px;"
+                (click)="toggleExportDropdown($event)"
+                id="btn-export-toggle"
+                title="Export results"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+              </button>
+              @if (showExport) {
+                <div class="export-dropdown" (click)="$event.stopPropagation()">
+                  <button
+                    class="export-option"
+                    (click)="triggerExport('pdf')"
+                    id="export-pdf-btn"
+                  >
+                    📄 Export PDF
+                  </button>
+                  <button
+                    class="export-option"
+                    (click)="triggerExport('docx')"
+                    id="export-docx-btn"
+                  >
+                    📝 Export DOCX
+                  </button>
+                  <button
+                    class="export-option"
+                    (click)="triggerExport('xlsx')"
+                    id="export-xlsx-btn"
+                  >
+                    📊 Export Excel
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (activeTab === 'table') {
+          <app-result-table [result]="message.result!"></app-result-table>
+        }
+        @if (activeTab === 'chart' && hasChart) {
+          <app-chart-viewer [chartData]="message.result!.chart_data!"></app-chart-viewer>
+        }
+        @if (activeTab === 'sql') {
+          <div class="sql-block">{{ message.result?.duckdb_sql }}</div>
+        }
+      </div>
+    }
+
+    <!-- Report Catalog (paginated) -->
+    @if (message.role === 'assistant' && message.reportCatalog && message.reportCatalog.length > 0) {
+      <div class="report-catalog">
+        <div class="catalog-grid">
+          @for (r of catalogPagedReports; track r.id) {
+            <button
+              class="suggestion-chip report-select-chip"
+              (click)="onSendSuggestion('Select Report ' + r.id + ' - ' + r.name)"
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-right: 2px;">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                <path d="M10 9H8"/>
+                <path d="M16 13H8"/>
+                <path d="M16 17H8"/>
+              </svg>
+              {{ r.name }}
+            </button>
+          }
+        </div>
+        @if (catalogTotalPages > 1) {
+          <div class="catalog-pagination">
+            <button
+              class="catalog-page-btn"
+              [disabled]="catalogPage === 0"
+              (click)="catalogPrev()"
+            >&#8592; Prev</button>
+            <span class="catalog-page-info">{{ catalogPage + 1 }} / {{ catalogTotalPages }}</span>
+            <button
+              class="catalog-page-btn"
+              [disabled]="catalogPage === catalogTotalPages - 1"
+              (click)="catalogNext()"
+            >Next &#8594;</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Suggestions -->
+    @if (message.role === 'assistant' && message.suggestions && message.suggestions.length > 0) {
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+        @for (s of message.suggestions; track $index) {
+          <button
+            [class.report-select-chip]="isReportSelect(s)"
+            class="suggestion-chip"
+            (click)="onSendSuggestion(s)"
+            [attr.id]="'followup-chip-' + $index"
+          >
+            @if (isReportSelect(s)) {
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-right: 2px;">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                <path d="M10 9H8"/>
+                <path d="M16 13H8"/>
+                <path d="M16 17H8"/>
+              </svg>
+            } @else {
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-right: 2px;">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/>
+              </svg>
+            }
+            {{ isReportSelect(s) ? cleanSuggestionText(s) : s }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="message-time">{{ timeString }}</div>
+  </div>
+</div>

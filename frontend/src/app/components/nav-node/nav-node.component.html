@@ -1,0 +1,65 @@
+@if (matchesSearch) {
+  <div class="nav-node">
+    @if (isReport) {
+      <button
+        [class.selected-report]="isSelected"
+        [class.loading-report]="isThisLoading"
+        class="nav-node-btn report-node"
+        (click)="onSelectReport(node.id, node.name)"
+        [attr.id]="'nav-report-' + node.id"
+        [disabled]="isSelected || isThisLoading"
+      >
+        @if (isThisLoading) {
+          <svg class="nav-node-icon spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" style="animation: spin 1s linear infinite;">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        } @else {
+          <svg class="nav-node-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [style.stroke]="isSelected ? 'var(--accent-primary)' : 'var(--text-muted)'">
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+            <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+            <path d="M10 9H8"/>
+            <path d="M16 13H8"/>
+            <path d="M16 17H8"/>
+          </svg>
+        }
+        <span class="nav-node-name">{{ node.name }}</span>
+        @if (isThisLoading) {
+          <span class="report-badge" style="background: var(--accent-primary); opacity: 0.8;">Loading…</span>
+        }
+        @if (isSelected && !isThisLoading) {
+          <span class="report-badge">Active</span>
+        }
+      </button>
+    } @else {
+      <button
+        [class.active]="open"
+        class="nav-node-btn"
+        (click)="toggleOpen()"
+        [attr.id]="'nav-folder-' + node.id"
+      >
+        <svg [class.open]="open" class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+        <svg class="nav-node-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+        </svg>
+        <span class="nav-node-name">{{ node.name }}</span>
+      </button>
+      @if (open) {
+        <div class="nav-children">
+          @for (child of node.children; track child.id) {
+            <app-nav-node
+              [node]="child"
+              [depth]="depth + 1"
+              [selectedReportId]="selectedReportId"
+              [searchQuery]="searchQuery"
+              [isReportLoading]="isReportLoading"
+              [loadingReportId]="loadingReportId"
+              (selectReport)="onChildSelectReport($event)"
+            ></app-nav-node>
+          }
+        </div>
+      }
+    }
+  </div>
+}

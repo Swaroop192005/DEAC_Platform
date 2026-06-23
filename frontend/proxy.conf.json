@@ -1,0 +1,12 @@
+{
+  "/api": {
+    "target": "http://localhost:8005",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/exports": {
+    "target": "http://localhost:8005",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

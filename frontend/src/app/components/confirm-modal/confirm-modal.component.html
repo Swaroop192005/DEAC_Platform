@@ -1,0 +1,33 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onCancel()">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <div class="confirm-modal-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <h3>Change Active Report?</h3>
+      </div>
+      <div class="confirm-modal-body">
+        <p style="margin: 0;">
+          You are currently viewing <strong>{{ selectedReportName }}</strong>.
+        </p>
+        <p style="margin: 0;">
+          Switching to <strong>{{ pendingReportName }}</strong> will reset your active filters and conversation history.
+        </p>
+        <p style="margin-top: 8px; font-weight: 500; color: var(--text-secondary); margin: 0;">
+          Are you sure you want to change the report?
+        </p>
+      </div>
+      <div class="confirm-modal-actions">
+        <button class="btn-secondary" (click)="onCancel()">
+          No, stay
+        </button>
+        <button class="btn-primary" (click)="onConfirm()">
+          Yes, change report
+        </button>
+      </div>
+    </div>
+  </div>
+}

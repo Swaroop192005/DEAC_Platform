@@ -1,0 +1,119 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onCancel()">
+    <div class="export-modal" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="export-modal-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" x2="12" y1="15" y2="3"/>
+        </svg>
+        <h3>Export Analytics Report</h3>
+        <button class="export-modal-close" (click)="onCancel()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Format Selector -->
+      <div class="export-modal-format">
+        <button
+          [class.selected]="exportFormat === 'pdf'"
+          class="format-pill"
+          (click)="changeFormat('pdf')"
+        >
+          📄 PDF Document
+        </button>
+        <button
+          [class.selected]="exportFormat === 'docx'"
+          class="format-pill"
+          (click)="changeFormat('docx')"
+        >
+          📝 Word Document (.docx)
+        </button>
+        <button
+          [class.selected]="exportFormat === 'xlsx'"
+          class="format-pill"
+          (click)="changeFormat('xlsx')"
+        >
+          📊 Excel Spreadsheet (.xlsx)
+        </button>
+      </div>
+
+      <!-- Select All -->
+      <div class="export-modal-select-all">
+        <span>Select outputs to include</span>
+        <button class="toggle-select-all" (click)="toggleSelectAll()">
+          {{ allSelected ? 'Deselect All' : 'Select All' }}
+        </button>
+      </div>
+
+      <!-- Items List -->
+      <div class="export-items-list">
+        @if (exportableMessages.length === 0) {
+          <div class="export-empty-state">No query results available to export.</div>
+        } @else {
+          @for (msg of exportableMessages; track $index) {
+            <div
+              [class.checked]="selectedExportIndices.has($index)"
+              class="export-item-row"
+              (click)="toggleItem($index)"
+            >
+              <div class="export-item-check">
+                @if (selectedExportIndices.has($index)) {
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                }
+              </div>
+              <div class="export-item-meta">
+                <div class="export-item-query">{{ getQueryLabel(msg, $index) }}</div>
+                <div class="export-item-detail">
+                  {{ msg.result?.rows?.length || 0 }} row{{ (msg.result?.rows?.length || 0) !== 1 ? 's' : '' }} · Result #{{ $index + 1 }}
+                </div>
+              </div>
+              <div class="export-item-badge">
+                @if (msg.result?.chart_data) {
+                  <span class="export-badge-pill has-chart">📊 Chart</span>
+                }
+                <span class="export-badge-pill">Table</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Footer -->
+      <div class="export-modal-footer">
+        <div class="export-modal-footer-count">
+          <strong>{{ selectedExportIndices.size }}</strong> of {{ exportableMessages.length }} outputs selected
+        </div>
+        <div class="export-modal-actions">
+          <button class="btn-secondary" (click)="onCancel()">Cancel</button>
+          <button
+            class="btn-generate"
+            [disabled]="selectedExportIndices.size === 0 || isExporting"
+            (click)="onExport()"
+          >
+            @if (isExporting) {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin-icon" style="animation: spin 1s linear infinite;">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+            } @else {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+            }
+            {{ isExporting ? 'Generating…' : 'Export ' + exportFormat.toUpperCase() }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

@@ -1,0 +1,242 @@
+<!-- ── Landing Page (always visible as background) ──────────────────────── -->
+<div class="landing-page">
+  <div class="landing-logo-wrap">
+    <img src="reliance-logo.svg" alt="Reliance Industries Limited" class="landing-logo-img" />
+  </div>
+</div>
+
+<!-- ── Chatbot FAB (hidden while fullpage) ──────────────────────────────── -->
+@if (!isFullPage) {
+  <button
+    class="deac-widget-toggle"
+    [class.active]="isWidgetOpen"
+    (click)="toggleWidget()"
+    title="Open DEAC Copilot"
+  >
+    @if (isWidgetOpen) {
+      <!-- Close X -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    } @else {
+      <!-- Chat bot icon -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 8V4H8"/>
+        <rect width="16" height="12" x="4" y="8" rx="2"/>
+        <path d="M2 14h2"/><path d="M20 14h2"/>
+        <path d="M15 13v2"/><path d="M9 13v2"/>
+      </svg>
+      <span class="fab-label">Ask DEAC</span>
+    }
+  </button>
+}
+
+<!-- ── DEAC Chat Widget ──────────────────────────────────────────────────── -->
+@if (isWidgetOpen) {
+  <div class="deac-chat-widget" [class.fullpage]="isFullPage">
+
+    <!-- Sidebar navigation — only visible in fullpage mode -->
+    @if (isFullPage) {
+      <aside class="chat-sidebar">
+        <div class="sidebar-header">
+          <div class="ril-brand">
+            <img src="reliance-logo.svg" alt="Reliance Industries Limited" style="height:36px;width:auto;flex-shrink:0;" />
+          </div>
+          <div class="deac-brand">
+            <span class="deac-title">DEAC PLATFORM</span>
+            <div class="deac-subtitle">COPILOT ENGINE</div>
+          </div>
+          <div class="sidebar-search">
+            <input
+              type="text"
+              placeholder="Search reports…"
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="onSearchChange($event)"
+            />
+            <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="nav-section-label">Report Catalog</div>
+
+        <div class="nav-tree">
+          @if (navLoading) {
+            <div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Loading catalog…</div>
+          } @else if (navTree) {
+            @for (node of navTree.domains; track node.id) {
+              <app-nav-node
+                [node]="node"
+                [selectedReportId]="selectedReportId"
+                [searchQuery]="searchQuery"
+                [isReportLoading]="isReportLoading"
+                [loadingReportId]="selectedReportId"
+                (selectReport)="onSelectNavReport($event)"
+              ></app-nav-node>
+            }
+          }
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-profile">
+            <div class="user-avatar">SN</div>
+            <div class="user-info">
+              <div class="status-indicator">
+                <span class="status-dot" [class.online]="isOnline"></span>
+                <span>{{ isOnline ? 'Connected' : 'Offline' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    }
+
+    <!-- ── Main Chat Panel ──────────────────────────────────────────────── -->
+    <div class="chat-panel">
+
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="chat-header-left">
+          @if (selectedReportName) {
+            <div class="report-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+              </svg>
+              {{ selectedReportName }}
+            </div>
+          } @else {
+            <div class="breadcrumb">
+              <span class="breadcrumb-item">RWORKS Copilot</span>
+            </div>
+          }
+        </div>
+
+        <div class="chat-header-actions">
+          <!-- Reset -->
+          <button class="btn-icon" title="Reset chat" (click)="resetChatAndReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+
+          <!-- Export -->
+          <button class="btn-primary" (click)="handleExport()" [disabled]="messages.length === 0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            Export
+          </button>
+
+          <!-- Expand / Minimize -->
+          <button class="btn-icon" (click)="toggleFullPage()" [title]="isFullPage ? 'Minimize' : 'Expand to full page'">
+            @if (isFullPage) {
+              <!-- Minimize icon -->
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/>
+                <line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/>
+              </svg>
+            } @else {
+              <!-- Expand icon -->
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+            }
+          </button>
+
+          <!-- Close -->
+          <button class="btn-icon" (click)="toggleWidget()" title="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <div class="messages-area" #messagesContainer id="messages-container">
+        @for (msg of messages; track msg.id) {
+          <app-message-bubble
+            [message]="msg"
+            (sendSuggestion)="handleSend($event)"
+            (export)="handleExport($event)"
+          ></app-message-bubble>
+        }
+
+        <!-- Thinking / Loading indicator -->
+        @if (isLoading) {
+          <div class="message-row" style="gap:12px;">
+            <div class="message-avatar bot">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                <path d="M12 8V4H8"/>
+                <rect width="16" height="12" x="4" y="8" rx="2"/>
+                <path d="M2 14h2"/><path d="M20 14h2"/>
+                <path d="M15 13v2"/><path d="M9 13v2"/>
+              </svg>
+            </div>
+            <div class="thinking-bubble">
+              <div class="thinking-status">{{ loadingStatus }}</div>
+              <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea
+            #chatInput
+            class="chat-input"
+            [placeholder]="selectedReportName ? 'Ask about ' + selectedReportName + '…' : 'Search reports or ask a question…'"
+            [(ngModel)]="inputValue"
+            (input)="handleInputChange($event)"
+            (keydown)="handleKeyDown($event)"
+            rows="1"
+            id="chat-input"
+          ></textarea>
+          <button
+            class="send-btn"
+            (click)="handleSend()"
+            [disabled]="!inputValue.trim() || isLoading"
+            title="Send (Enter)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /chat-panel -->
+  </div><!-- /deac-chat-widget -->
+}
+
+<!-- ── Modals ────────────────────────────────────────────────────────────── -->
+<app-confirm-modal
+  [isOpen]="pendingReportSelection !== null"
+  [selectedReportName]="selectedReportName"
+  [pendingReportName]="pendingReportSelection?.reportName || null"
+  (cancel)="cancelReportSwitch()"
+  (confirm)="confirmReportSwitch()"
+></app-confirm-modal>
+
+<app-export-modal
+  [isOpen]="showExportModal"
+  [messages]="messages"
+  [isExporting]="isExporting"
+  (close)="cancelMultiExport()"
+  (confirm)="confirmMultiExport($event)"
+></app-export-modal>
